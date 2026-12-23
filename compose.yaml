@@ -1,0 +1,40 @@
+name: bike_course
+services:
+  db:
+    image: postgres:16.14-bookworm
+    environment:
+      POSTGRES_DB: bikes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?create .env}
+      API_PASSWORD: ${API_PASSWORD:?create .env}
+      TZ: Europe/Moscow
+    ports:
+      - "127.0.0.1:5544:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./sql:/sql:ro
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d bikes"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PGHOST: db
+      PGUSER: bike_api
+      PGDATABASE: bikes
+      PGPASSWORD: ${API_PASSWORD:?create .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/stations?limit=1', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+volumes:
+  data:
