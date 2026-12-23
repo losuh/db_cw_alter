@@ -13,6 +13,14 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationErro
 app = FastAPI(title="Велопрокат", version="1.0")
 
 
+@app.middleware("http")
+async def json_charset(request, call_next):
+    response = await call_next(request)
+    if response.headers.get("content-type") == "application/json":
+        response.headers["content-type"] = "application/json; charset=utf-8"
+    return response
+
+
 def db_error(exc):
     if exc.pgcode == "P0001":
         return HTTPException(409, exc.diag.message_primary)
