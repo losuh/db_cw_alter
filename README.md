@@ -33,5 +33,3 @@ docker compose exec db psql -U postgres -d bikes -c "REFRESH MATERIALIZED VIEW C
 
 - `python3 check.py` проверяет данные, миграцию, API и конкурентную выдачу.
 - `python3 benchmark.py 100000` сравнивает производительность до и после индексации. Заранее создайте каталог `docs` для записи `docs/plans.md`.
-
-Проект выполнен одним участником с помощью Codex.
